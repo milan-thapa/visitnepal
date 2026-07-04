@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/api-auth";
+import { revalidatePath } from "next/cache";
 
 export async function GET() {
   // Editors and above can read all settings (including sensitive contact info)
@@ -112,6 +113,10 @@ export async function PUT(request: Request) {
     } catch (auditErr) {
       console.error("Audit log failed (non-fatal):", auditErr);
     }
+
+    // Revalidate cache for pages that use settings
+    revalidatePath("/");
+    revalidatePath("/layout");
 
     return NextResponse.json(settings);
   } catch (err) {

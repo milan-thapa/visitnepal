@@ -42,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const revalidate = 3600 // Revalidate every hour
+export const revalidate = 0 // No caching - settings changes should show immediately
 
 
 export default async function Home() {
