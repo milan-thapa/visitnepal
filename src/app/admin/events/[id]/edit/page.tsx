@@ -1,0 +1,188 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useRouter, useParams } from "next/navigation";
+import { Save, ArrowLeft, Calendar } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import ImageUpload from "@/components/admin/ImageUpload";
+import RichTextEditor from "@/components/admin/RichTextEditor";
+import { toast } from "sonner";
+
+export default function EditEventPage() {
+  const router = useRouter();
+  const { id } = useParams<{ id: string }>();
+  const [loading, setLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [coverImageUrl, setCoverImageUrl] = useState("");
+  const [coverImagePublicId, setCoverImagePublicId] = useState("");
+
+  const [formData, setFormData] = useState({
+    title: "",
+    description: "",
+    category: "",
+    startDate: "",
+    endDate: "",
+    recurringYearly: false,
+  });
+
+  useEffect(() => {
+    const fetchEvent = async () => {
+      try {
+        const res = await fetch(`/api/admin/events/${id}`);
+        if (!res.ok) throw new Error("Failed to fetch");
+        const data = await res.json();
+        setFormData({
+          title: data.title || "",
+          description: data.description || "",
+          category: data.category || "",
+          startDate: data.startDate ? new Date(data.startDate).toISOString().slice(0, 10) : "",
+          endDate: data.endDate ? new Date(data.endDate).toISOString().slice(0, 10) : "",
+          recurringYearly: data.recurringYearly || false,
+        });
+        setCoverImageUrl(data.coverImageUrl || "");
+        setCoverImagePublicId(data.coverImagePublicId || "");
+      } catch {
+        toast.error("Failed to load event");
+        router.push("/admin/events");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchEvent();
+  }, [id, router]);
+
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
+    const { name, value, type } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? (e.target as HTMLInputElement).checked : value,
+    }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.title || !formData.startDate || !formData.endDate) {
+      toast.error("Title, start date, and end date are required");
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      const res = await fetch(`/api/admin/events/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...formData, coverImageUrl, coverImagePublicId }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to update event");
+      toast.success("Event updated successfully!");
+      router.back();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to update event");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-64">
+        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <div>
+        <Button variant="ghost" size="icon" onClick={() => router.back()} className="mb-2">
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+        <h1 className="text-3xl font-bold text-gray-900">Edit Event</h1>
+        <p className="text-gray-600 mt-1">{formData.title}</p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Basic Info Section */}
+        <div className="bg-white rounded-xl border border-gray-200 p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+            <Calendar className="h-5 w-5 text-gray-500" />
+            Basic Information
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <Label htmlFor="title">Title <span className="text-red-500">*</span></Label>
+              <Input id="title" name="title" value={formData.title} onChange={handleInputChange} required />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="category">Category</Label>
+              <select id="category" name="category" value={formData.category} onChange={handleInputChange}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-gray-500">
+                <option value="">Select category</option>
+                <option value="Festival">Festival</option>
+                <option value="Marathon">Marathon</option>
+                <option value="Cultural">Cultural</option>
+                <option value="Religious">Religious</option>
+                <option value="Sports">Sports</option>
+                <option value="Adventure">Adventure</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="startDate">Start Date <span className="text-red-500">*</span></Label>
+              <Input id="startDate" name="startDate" type="date" value={formData.startDate} onChange={handleInputChange} required />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="endDate">End Date <span className="text-red-500">*</span></Label>
+              <Input id="endDate" name="endDate" type="date" value={formData.endDate} onChange={handleInputChange} required />
+            </div>
+          </div>
+          <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg mt-4">
+            <input type="checkbox" id="recurringYearly" name="recurringYearly"
+              checked={formData.recurringYearly} onChange={handleInputChange}
+              className="w-4 h-4 rounded border-gray-300 accent-blue-600" />
+            <Label htmlFor="recurringYearly" className="cursor-pointer m-0">This is a recurring yearly event</Label>
+          </div>
+        </div>
+
+        {/* Cover Image Section */}
+        <div className="bg-white rounded-xl border border-gray-200 p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Cover Image</h2>
+          <ImageUpload
+            onUpload={(result) => { setCoverImageUrl(result.secure_url); setCoverImagePublicId(result.public_id); }}
+            onRemove={() => { setCoverImageUrl(""); setCoverImagePublicId(""); }}
+            currentImage={coverImageUrl}
+            folder="visit-nepal/events"
+          />
+        </div>
+
+        {/* Content Section */}
+        <div className="bg-white rounded-xl border border-gray-200 p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Content</h2>
+          
+          <div className="space-y-4">
+            <div className="space-y-1">
+              <Label htmlFor="description">Description <span className="text-red-500">*</span></Label>
+              <RichTextEditor
+                content={formData.description}
+                onChange={(content) => setFormData({ ...formData, description: content })}
+                placeholder="Event description..."
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-end gap-3">
+          <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
+          <Button type="submit" disabled={isSubmitting} className="bg-black hover:bg-gray-800 text-white">
+            <Save className="h-4 w-4 mr-2" />
+            {isSubmitting ? "Saving..." : "Save Changes"}
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+}

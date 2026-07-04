@@ -1,0 +1,479 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String      @id @default(cuid())
+  name          String?
+  email         String      @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  accounts      Account[]
+  auditLogs     AuditLog[]
+  itineraries   Itinerary[]
+  sessions      Session[]
+  wishlist      Wishlist[]
+}
+
+model Destination {
+  id                 String                   @id @default(cuid())
+  slug               String                   @unique
+  title              String
+  shortDesc          String
+  content            Json
+  region             Region
+  coverImageUrl      String
+  coverImagePublicId String
+  latitude           Float?
+  longitude          Float?
+  altitude           String?
+  bestSeason         String?
+  metaTitle          String?
+  metaDescription    String?
+  ogImageUrl         String?
+  status             Status                   @default(DRAFT)
+  publishAt          DateTime?
+  viewCount          Int                      @default(0)
+  searchVector       Unsupported("tsvector")?
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+  events             Event[]
+  gallery            MediaAsset[]
+  wishlistedBy       Wishlist[]
+  activities         Activity[]               @relation("DestinationActivities")
+  tags               Tag[]                    @relation("DestinationToTag")
+  Destination_A      Destination[]            @relation("NearbyDestinations")
+  Destination_B      Destination[]            @relation("NearbyDestinations")
+
+  @@index([region, status])
+}
+
+model Activity {
+  id            String        @id @default(cuid())
+  slug          String        @unique
+  title         String
+  description   Json
+  difficulty    String?
+  durationDays  Int?
+  priceMin      Int?
+  priceMax      Int?
+  coverImageUrl String
+  status        Status        @default(DRAFT)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  tags          Tag[]         @relation("ActivityToTag")
+  destinations  Destination[] @relation("DestinationActivities")
+
+  @@index([status])
+}
+
+model Tag {
+  id           String        @id @default(cuid())
+  name         String        @unique
+  activities   Activity[]    @relation("ActivityToTag")
+  destinations Destination[] @relation("DestinationToTag")
+}
+
+model MediaAsset {
+  id            String       @id @default(cuid())
+  publicId      String       @unique
+  url           String
+  width         Int?
+  height        Int?
+  altText       String?
+  destinationId String?
+  createdAt     DateTime     @default(now())
+  destination   Destination? @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+}
+
+model Story {
+  id         String    @id @default(cuid())
+  slug       String    @unique
+  title      String
+  excerpt    String
+  content    Json
+  coverImage String
+  category   String
+  status     Status    @default(DRAFT)
+  publishAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([status])
+}
+
+model Event {
+  id                 String       @id @default(cuid())
+  title              String
+  description        String
+  startDate          DateTime
+  endDate            DateTime
+  recurringYearly    Boolean      @default(false)
+  destinationId      String?
+  createdAt          DateTime     @default(now())
+  category           String?
+  coverImagePublicId String?
+  coverImageUrl      String?
+  updatedAt          DateTime     @updatedAt
+  slug               String?      @unique
+  destination        Destination? @relation(fields: [destinationId], references: [id])
+
+  @@index([startDate])
+  @@index([slug])
+}
+
+model TravelInfo {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  category    String
+  subcategory String
+  content     Json
+  order       Int      @default(0)
+  status      Status   @default(DRAFT)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category, status])
+}
+
+model Operator {
+  id           String   @id @default(cuid())
+  name         String
+  type         String
+  description  String
+  contactEmail String
+  contactPhone String?
+  website      String?
+  verified     Boolean  @default(false)
+  approved     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+}
+
+model Page {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  title     String
+  blocks    Json
+  status    Status   @default(DRAFT)
+  updatedAt DateTime @updatedAt
+  imageUrl  String?
+}
+
+model NavigationItem {
+  id       String           @id @default(cuid())
+  label    String
+  href     String
+  order    Int
+  parentId String?
+  parent   NavigationItem?  @relation("NavChildren", fields: [parentId], references: [id])
+  children NavigationItem[] @relation("NavChildren")
+}
+
+model Wishlist {
+  id            String      @id @default(cuid())
+  userId        String
+  destinationId String
+  createdAt     DateTime    @default(now())
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, destinationId])
+}
+
+model Itinerary {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  days      Json
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model ContactSubmission {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model SiteSettings {
+  id                              Int     @id @default(1)
+  siteName                        String  @default("Visit Nepal")
+  socialLinks                     Json?
+  analyticsId                     String?
+  maintenanceMode                 Boolean @default(false)
+  footerCopyright                 String?
+  footerLinks                     Json?
+  heroBackgroundImage             String?
+  heroDescription                 String?
+  heroHeadline                    String? @default("Discover")
+  heroSubheadline                 String? @default("Nepal")
+  address                         String?
+  email                           String?
+  faviconUrl                      String?
+  logoUrl                         String?
+  metaDescription                 String?
+  metaKeywords                    String?
+  metaTitle                       String?
+  navigationLinks                 Json?
+  phone                           String?
+  primaryColor                    String?
+  secondaryColor                  String?
+  siteDescription                 String?
+  navbarNationalCelebrationsImage String?
+  navbarSeasonalEventsImage       String?
+  navbarTravelEssentialsImage     String?
+}
+
+model PlacesToGoCategory {
+  id          String           @id @default(cuid())
+  name        String           @unique
+  slug        String           @unique
+  order       Int              @default(0)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  contentType String           @default("generic")
+  items       PlacesToGoItem[]
+}
+
+model PlacesToGoItem {
+  id          String             @id @default(cuid())
+  name        String
+  imageUrl    String
+  linkUrl     String
+  order       Int                @default(0)
+  description String?
+  content     Json?
+  highlights  Json?
+  quickFacts  Json?
+  categoryId  String
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  category    PlacesToGoCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId])
+}
+
+model ThingsToDoCategory {
+  id        String           @id @default(cuid())
+  name      String           @unique
+  slug      String           @unique
+  imageUrl  String
+  order     Int              @default(0)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  items     ThingsToDoItem[]
+}
+
+model ThingsToDoItem {
+  id         String             @id @default(cuid())
+  name       String
+  tag        String
+  order      Int                @default(0)
+  categoryId String
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+  category   ThingsToDoCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId])
+}
+
+model Province {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  capital     String
+  area        String
+  population  String
+  description String
+  imageUrl    String
+  districts   String[]
+  highlights  String[]
+  attractions Json
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model WorldHeritageSite {
+  id                String   @id @default(cuid())
+  name              String
+  slug              String   @unique
+  location          String
+  year              Int
+  type              String
+  description       String
+  imageUrl          String
+  highlights        String[]
+  visitingInfo      Json
+  nearbyAttractions Json
+  order             Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model ProtectedArea {
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  location       String
+  area           String
+  established    Int
+  type           String
+  description    String
+  imageUrl       String
+  highlights     String[]
+  wildlife       String[]
+  bestActivities String[]
+  visitingInfo   Json
+  order          Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model City {
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  province       String
+  population     String
+  type           String
+  description    String
+  imageUrl       String
+  bestTime       String
+  transportation String
+  order          Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model EightThousander {
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  nepaliName     String
+  height         String
+  location       String
+  firstClimbed   Int
+  difficulty     String
+  description    String
+  imageUrl       String
+  highlights     String[]
+  bestSeason     String
+  duration       String
+  permitRequired Boolean
+  baseCamp       String
+  order          Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model PilgrimageSite {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  location     String
+  religion     String
+  significance String
+  description  String
+  imageUrl     String
+  highlights   String[]
+  bestTime     String
+  visitingInfo Json
+  order        Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model MidHillRegion {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  province    String
+  altitude    String
+  population  String
+  description String
+  imageUrl    String
+  highlights  String[]
+  bestTime    String
+  access      String
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String
+  action     String
+  entityType String
+  entityId   String
+  diff       Json?
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+enum Status {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+  ARCHIVED
+  PENDING
+}
+
+enum Region {
+  HILLS
+  HIMALAYA
+  TERAI
+}

@@ -1,0 +1,87 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/api-auth";
+
+export async function GET() {
+  const check = await requireAdmin();
+  if (!check.ok) return check.response;
+
+  try {
+    const events = await prisma.event.findMany({
+      orderBy: { createdAt: "desc" },
+    });
+    return NextResponse.json(events);
+  } catch (error) {
+    console.error("Error fetching events:", error);
+    return NextResponse.json({ error: "Failed to fetch events" }, { status: 500 });
+  }
+}
+
+export async function POST(request: Request) {
+  const check = await requireAdmin();
+  if (!check.ok) return check.response;
+  const { userId } = check.result;
+
+  // Validate Content-Type
+  const contentType = request.headers.get("content-type");
+  if (!contentType?.includes("application/json")) {
+    return NextResponse.json({ error: "Content-Type must be application/json" }, { status: 400 });
+  }
+
+  try {
+    const body = await request.json();
+    const {
+      title, description, category, startDate, endDate,
+      recurringYearly, destinationId, coverImageUrl, coverImagePublicId,
+    } = body;
+
+    if (!title || !description || !startDate || !endDate) {
+      return NextResponse.json(
+        { error: "Title, description, start date, and end date are required" },
+        { status: 400 }
+      );
+    }
+
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    if (end < start) {
+      return NextResponse.json(
+        { error: "End date must be on or after start date" },
+        { status: 400 }
+      );
+    }
+
+    const event = await prisma.event.create({
+      data: {
+        title,
+        description,
+        category: category || null,
+        startDate: start,
+        endDate: end,
+        recurringYearly: recurringYearly || false,
+        destinationId: destinationId || null,
+        coverImageUrl: coverImageUrl || null,
+        coverImagePublicId: coverImagePublicId || null,
+      },
+    });
+
+    try {
+      await prisma.auditLog.create({
+        data: {
+          userId,
+          action: "CREATE",
+          entityType: "Event",
+          entityId: event.id,
+          diff: { title, startDate, endDate },
+        },
+      });
+    } catch (auditErr) {
+      console.error("Audit log failed (non-fatal):", auditErr);
+    }
+
+    return NextResponse.json(event);
+  } catch (error) {
+    console.error("Error creating event:", error);
+    return NextResponse.json({ error: "Failed to create event" }, { status: 500 });
+  }
+}
