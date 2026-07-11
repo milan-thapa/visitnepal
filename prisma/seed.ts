@@ -53,10 +53,10 @@ async function main() {
 
   for (const item of navItems) {
     await prisma.navigationItem.upsert({
-      where: { id: item.label.toLowerCase().replace(/\s/g, '-') },
-      update: {},
+      where: { label_href: { label: item.label, href: item.href } },
+      update: { order: item.order },
       create: item,
-    });
+    } as any);
   }
   console.log('Navigation items created');
 
@@ -145,10 +145,10 @@ async function main() {
     ];
     for (const item of worldHeritageItems) {
       await prisma.placesToGoItem.upsert({
-        where: { id: `${item.categoryId}-${item.order}` },
-        update: {},
+        where: { categoryId_name: { categoryId: item.categoryId, name: item.name } },
+        update: { order: item.order },
         create: item,
-      });
+      } as any);
     }
   }
 
@@ -164,10 +164,10 @@ async function main() {
     ];
     for (const item of protectedAreaItems) {
       await prisma.placesToGoItem.upsert({
-        where: { id: `${item.categoryId}-${item.order}` },
-        update: {},
+        where: { categoryId_name: { categoryId: item.categoryId, name: item.name } },
+        update: { order: item.order },
         create: item,
-      });
+      } as any);
     }
   }
 
@@ -182,10 +182,10 @@ async function main() {
     ];
     for (const item of cityItems) {
       await prisma.placesToGoItem.upsert({
-        where: { id: `${item.categoryId}-${item.order}` },
-        update: {},
+        where: { categoryId_name: { categoryId: item.categoryId, name: item.name } },
+        update: { order: item.order },
         create: item,
-      });
+      } as any);
     }
   }
 
@@ -201,10 +201,10 @@ async function main() {
     ];
     for (const item of eightThousanderItems) {
       await prisma.placesToGoItem.upsert({
-        where: { id: `${item.categoryId}-${item.order}` },
-        update: {},
+        where: { categoryId_name: { categoryId: item.categoryId, name: item.name } },
+        update: { order: item.order },
         create: item,
-      });
+      } as any);
     }
   }
 
@@ -220,10 +220,10 @@ async function main() {
     ];
     for (const item of pilgrimageItems) {
       await prisma.placesToGoItem.upsert({
-        where: { id: `${item.categoryId}-${item.order}` },
-        update: {},
+        where: { categoryId_name: { categoryId: item.categoryId, name: item.name } },
+        update: { order: item.order },
         create: item,
-      });
+      } as any);
     }
   }
 
@@ -239,10 +239,10 @@ async function main() {
     ];
     for (const item of midHillItems) {
       await prisma.placesToGoItem.upsert({
-        where: { id: `${item.categoryId}-${item.order}` },
-        update: {},
+        where: { categoryId_name: { categoryId: item.categoryId, name: item.name } },
+        update: { order: item.order },
         create: item,
-      });
+      } as any);
     }
   }
 
@@ -259,10 +259,10 @@ async function main() {
     ];
     for (const item of provinceItems) {
       await prisma.placesToGoItem.upsert({
-        where: { id: `${item.categoryId}-${item.order}` },
-        update: {},
+        where: { categoryId_name: { categoryId: item.categoryId, name: item.name } },
+        update: { order: item.order },
         create: item,
-      });
+      } as any);
     }
   }
   console.log('Places To Go items created');

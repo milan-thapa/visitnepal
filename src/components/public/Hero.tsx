@@ -2,11 +2,8 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { Search, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { motion } from "framer-motion";
+import WorldClassSearch from "./WorldClassSearch";
 
 interface SiteSettings {
   id: number;
@@ -28,16 +25,7 @@ interface HeroProps {
 }
 
 export default function Hero({ siteSettings }: HeroProps) {
-  const router = useRouter();
-  const [searchQuery, setSearchQuery] = useState("");
   const [isLoaded, setIsLoaded] = useState(true);
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
-    }
-  };
 
   const heroContent = {
     headline: siteSettings?.heroHeadline || "Discover",
@@ -81,32 +69,15 @@ export default function Hero({ siteSettings }: HeroProps) {
             </p>
           </motion.div>
 
-          {/* Search Bar */}
-          <motion.form
+          {/* World-Class Search Bar */}
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={isLoaded ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-            onSubmit={handleSearch}
-            className="w-full max-w-lg"
+            className="w-full max-w-2xl"
           >
-            <div className="relative flex items-center bg-white/95 backdrop-blur-sm rounded-full shadow-lg p-1.5 border border-white/20">
-              <Search className="absolute left-4 h-4 w-4 text-gray-400" />
-              <Input
-                type="text"
-                placeholder="Where do you want to go?"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-28 h-10 w-full rounded-full border-0 bg-transparent text-gray-900 placeholder:text-gray-400 text-sm focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-transparent outline-none shadow-none md:text-sm"
-              />
-              <Button
-                type="submit"
-                className="absolute right-1.5 h-8 px-3 sm:px-4 rounded-full bg-black hover:bg-gray-800 text-white font-medium text-xs transition-all duration-300 shadow-md hover:shadow-lg border-0 flex items-center gap-1.5"
-              >
-                <span className="hidden sm:inline">Explore</span>
-                <ArrowRight className="h-3 w-3" />
-              </Button>
-            </div>
-          </motion.form>
+            <WorldClassSearch />
+          </motion.div>
         </div>
       </div>
 

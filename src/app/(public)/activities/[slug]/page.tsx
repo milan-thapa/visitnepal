@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Clock, DollarSign, Mountain, Users, Calendar, Share2 } from "lucide-react";
+import { Clock, Mountain, Users, Calendar, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ActivityCard from "@/components/public/ActivityCard";
 import { prisma } from "@/lib/prisma";
@@ -75,14 +75,16 @@ export default async function ActivityDetailPage({
     <div className="min-h-screen bg-white">
       {/* Hero Image */}
       <div className="relative h-[400px] sm:h-[500px] md:h-[600px]">
-        <Image
-          src={activity.coverImageUrl}
-          alt={activity.title}
-          fill
-          priority
-          className="object-cover"
-          sizes="100vw"
-        />
+        {activity.coverImageUrl && (
+          <Image
+            src={activity.coverImageUrl}
+            alt={activity.title}
+            fill
+            priority
+            className="object-cover"
+            sizes="100vw"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
         
         <div className="absolute bottom-0 left-0 right-0 container mx-auto px-4 sm:px-6 py-8 sm:py-12">
@@ -114,19 +116,12 @@ export default async function ActivityDetailPage({
           {/* Main Content */}
           <div className="lg:col-span-2">
             {/* Quick Info */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8 p-4 sm:p-6 bg-gray-50 rounded-xl">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mb-6 sm:mb-8 p-4 sm:p-6 bg-gray-50 rounded-xl">
               <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4 sm:h-5 sm:w-5 text-red-600" />
                 <div>
                   <div className="text-[10px] sm:text-xs text-gray-500">Duration</div>
                   <div className="font-semibold text-xs sm:text-sm">{activity.durationDays} days</div>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <DollarSign className="h-4 w-4 sm:h-5 sm:w-5 text-red-600" />
-                <div>
-                  <div className="text-[10px] sm:text-xs text-gray-500">Price</div>
-                  <div className="font-semibold text-xs sm:text-sm">${activity.priceMin} - ${activity.priceMax}</div>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -182,7 +177,7 @@ export default async function ActivityDetailPage({
               <div className="bg-navy-900 rounded-xl p-6 text-white">
                 <h3 className="font-semibold mb-2">Book This Activity</h3>
                 <p className="text-sm text-gray-300 mb-4">
-                  Starting from ${activity.priceMin} per person
+                  Contact us for pricing and availability
                 </p>
                 <div className="space-y-3">
                   <Button className="w-full bg-red-600 hover:bg-red-700">

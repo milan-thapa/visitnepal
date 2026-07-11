@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Clock, DollarSign, Mountain, ArrowRight } from "lucide-react";
+import { Clock, Mountain, ArrowRight } from "lucide-react";
 import DraggableCardWrapper from "@/components/ui/DraggableCardWrapper";
 
 interface ActivityCardProps {
@@ -14,8 +14,6 @@ interface ActivityCardProps {
     description: any;
     difficulty?: string | null;
     durationDays?: number | null;
-    priceMin?: number | null;
-    priceMax?: number | null;
     coverImageUrl: string;
   };
 }
@@ -50,14 +48,16 @@ export default function ActivityCard({ activity }: ActivityCardProps) {
           >
             {/* Image */}
             <div className="relative aspect-[4/3] overflow-hidden">
-              <Image
-                src={activity.coverImageUrl}
-                alt={activity.title}
-                fill
-                className="object-cover transition-transform duration-700 group-hover:scale-110"
-                sizes="(max-width: 640px) 85vw, (max-width: 768px) 45vw, (max-width: 1024px) 30vw, (max-width: 1280px) 25vw, 20vw"
-                priority
-              />
+              {activity.coverImageUrl && (
+                <Image
+                  src={activity.coverImageUrl}
+                  alt={activity.title}
+                  fill
+                  className="object-cover transition-transform duration-700 group-hover:scale-110"
+                  sizes="(max-width: 640px) 85vw, (max-width: 768px) 45vw, (max-width: 1024px) 30vw, (max-width: 1280px) 25vw, 20vw"
+                  priority
+                />
+              )}
               
               {/* Gradient overlay */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent transition-all duration-500 group-hover:from-black/95" />
@@ -98,12 +98,6 @@ export default function ActivityCard({ activity }: ActivityCardProps) {
                         <div className="flex items-center gap-0.5 sm:gap-1">
                           <Clock className="h-3 w-3.5 sm:h-3.5 sm:w-3.5" />
                           <span className="font-medium">{activity.durationDays}d</span>
-                        </div>
-                      )}
-                      {activity.priceMin && activity.priceMax && (
-                        <div className="flex items-center gap-0.5 sm:gap-1">
-                          <DollarSign className="h-3 w-3.5 sm:h-3.5 sm:w-3.5" />
-                          <span className="font-medium">${activity.priceMin}-${activity.priceMax}</span>
                         </div>
                       )}
                     </div>

@@ -83,38 +83,6 @@ export default function Footer({ siteSettings }: FooterProps) {
             </p>
           </motion.div>
 
-          {/* Social / Find Us On */}
-          {socialLinks.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-            >
-              <h3 className="text-xs sm:text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3 sm:mb-4">
-                Find Us On
-              </h3>
-              <ul className="space-y-1.5 sm:space-y-2">
-                {socialLinks.map((link) => (
-                  <li key={link.name}>
-                    <Link
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs sm:text-sm text-gray-600 hover:text-black transition-colors inline-flex items-center gap-2 group"
-                    >
-                      {link.name}
-                      <ArrowRight
-                        className="h-3 w-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300"
-                        aria-hidden="true"
-                      />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-          )}
-
           {/* Site Links */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}

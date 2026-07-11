@@ -19,8 +19,6 @@ interface SearchResult {
   category?: string;
   difficulty?: string;
   durationDays?: number;
-  priceMin?: number;
-  priceMax?: number;
   publishAt?: Date;
   startDate?: Date;
   endDate?: Date;

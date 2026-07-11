@@ -176,6 +176,8 @@ model NavigationItem {
   parentId String?
   parent   NavigationItem?  @relation("NavChildren", fields: [parentId], references: [id])
   children NavigationItem[] @relation("NavChildren")
+
+  @@unique([label, href])
 }
 
 model Wishlist {
@@ -268,6 +270,7 @@ model PlacesToGoItem {
   updatedAt   DateTime           @updatedAt
   category    PlacesToGoCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
+  @@unique([categoryId, name])
   @@index([categoryId])
 }
 

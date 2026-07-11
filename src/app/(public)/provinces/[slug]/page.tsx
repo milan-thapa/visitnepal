@@ -20,11 +20,13 @@ export default async function ProvincePage({ params }: { params: Promise<{ slug:
     <div className="min-h-screen bg-white">
       {/* Hero Section */}
       <div className="relative h-[60vh]">
-        <img
-          src={province.imageUrl}
-          alt={province.name}
-          className="w-full h-full object-cover"
-        />
+        {province.imageUrl && (
+          <img
+            src={province.imageUrl}
+            alt={province.name}
+            className="w-full h-full object-cover"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
         <div className="absolute inset-0 container mx-auto px-6 flex flex-col justify-end pb-16">
           <Link

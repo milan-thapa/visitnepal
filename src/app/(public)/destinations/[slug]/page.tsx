@@ -58,14 +58,16 @@ export default async function DestinationDetailPage({
     <div className="min-h-screen bg-white">
       {/* Hero Image */}
       <div className="relative h-[400px] sm:h-[500px] md:h-[600px]">
-        <Image
-          src={destination.coverImageUrl}
-          alt={destination.title}
-          fill
-          priority
-          className="object-cover"
-          sizes="100vw"
-        />
+        {destination.coverImageUrl && (
+          <Image
+            src={destination.coverImageUrl}
+            alt={destination.title}
+            fill
+            priority
+            className="object-cover"
+            sizes="100vw"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
         
         <div className="absolute bottom-0 left-0 right-0 container mx-auto px-4 sm:px-6 py-8 sm:py-12">
@@ -161,7 +163,7 @@ export default async function DestinationDetailPage({
               <div className="mb-8 sm:mb-12">
                 <h2 className="text-2xl sm:text-3xl font-serif font-bold text-navy-900 mb-4 sm:mb-6">Gallery</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
-                  {destination.gallery.map((media: any) => (
+                  {destination.gallery.filter((media: any) => media.url).map((media: any) => (
                     <div key={media.id} className="relative aspect-[4/3] overflow-hidden rounded-lg">
                       <Image
                         src={media.url}
